@@ -1,0 +1,4 @@
+const CACHE='wordquest-050-v1';const FILES=['./','./index.html','./style.css','./words.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wordquest-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;e.respondWith(caches.open(CACHE).then(async c=>{const r=await c.match(e.request);if(r)return r;try{return await fetch(e.request);}catch(err){if(e.request.mode==='navigate'){const fallback=await c.match('./index.html');if(fallback)return fallback;}throw err;}}));});
